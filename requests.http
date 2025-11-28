@@ -1,0 +1,116 @@
+### (1) Test Server Root
+GET http://localhost:5001/
+
+### (2) Test User Signup
+POST http://localhost:5001/api/v1/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "phone": "1234567890",
+  "password": "password123"
+}
+
+### ---------------------------------------------------------------------------------------------
+
+### (3) Test User Login (Success)
+POST http://localhost:5001/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "1234567890",
+  "password": "password123"
+}
+
+### (4) Test User Login (Wrong Password)
+POST http://localhost:5001/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "phone": "1234567890",
+  "password": "wrongpassword"
+}
+### ---------------------------------------------------------------------------------------------
+
+### (5) WEBHOOK 1: External Platform Booking
+POST http://localhost:5001/api/v1/webhook/platform-booking
+Content-Type: application/json
+
+{
+  "platform": "Ola",
+  "rideId": "OLA-8675309",
+  "name": "Test User",
+  "email": "test@example.com",
+  "phone": "1234567890",
+  "from": "123 Main St",
+  "to": "456 Park Ave"
+}
+
+
+### ---------------------------------------------------------------------------------------------
+
+### (6) RIDE FLOW - Step 1: Frontend Requests Quotes
+POST http://localhost:5001/api/v1/rides/request-quotes
+Content-Type: application/json
+
+{
+  "phone": "1234567890",
+  "from": "100 Alice St, Bangalore",
+  "to": "200 Bob St, Bangalore"
+}
+
+### (7) RIDE FLOW - Step 2: WEBHOOK2 (Simulate 'Ola' sending a quote)
+#
+# !!! IMPORTANT !!!
+# You must copy the "quoteID" from the output of Step 1
+# and paste it in the URL below, replacing YOUR_QUOTE_ID_HERE
+#
+POST http://localhost:5001/api/v1/webhook/ride-quote?quoteID=691890b34d72d39b82e61554
+Content-Type: application/json
+
+{
+  "platform": "Ola",
+  "price": 250,
+  "driverName": "Ramesh",
+  "driverLocation": "3km away",
+  "rideType": "Car Sedan"
+}
+
+### (8) RIDE FLOW - Step 3: Frontend Polls for Results
+#
+# !!! IMPORTANT !!!
+# Use the same "quoteID" from Step 1 here as well.
+#
+GET http://localhost:5001/api/v1/rides/get-quotes/691890b34d72d39b82e61554
+
+### ---------------------------------------------------------------------------------------------
+
+### (9) RIDE FLOW - Step 4: Frontend Confirms the Booking
+#
+# !!! IMPORTANT !!!
+# You must use the "quoteID" from Step 6's output
+#
+POST http://localhost:5001/api/v1/rides/confirm-booking
+Content-Type: application/json
+
+{
+  "quoteID": "691890b34d72d39b82e61554",
+  "selectedPlatform": "Ola"
+}
+
+### ---------------------------------------------------------------------------------------------
+
+### (10) RIDE FLOW - Step 5: User Cancels the Ride
+#
+# !!! IMPORTANT !!!
+# You must copy the "rideID" from the output of Step 9
+# and paste it below, replacing YOUR_RIDE_ID_HERE
+#
+POST http://localhost:5001/api/v1/rides/cancel-ride
+Content-Type: application/json
+
+{
+  "rideID": "88a7f412-1892-4388-8180-581c4ca08879",
+  "cancelledBy": "user"
+}
